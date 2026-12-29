@@ -1,0 +1,86 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Title from '../../components/Title.astro';
+import Visual from '../../components/Visual.astro';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const main = all.filter((p) => p.data.main);
+const others = all.filter((p) => !p.data.main);
+---
+<Base title="Projects: Dhruv Gandhi" description="Distributed systems and networking projects by Dhruv Gandhi, each with one decision, one bug and what isn't finished.">
+  <div class="column opening">
+    <h1>Projects</h1>
+    <p>Six main projects, and one more in progress. Each main project has a page, with something to break, one decision, one bug, and what isn’t finished.</p>
+    <button class="button quiet needs-js" type="button" data-still-toggle>Pause the moving pictures</button>
+  </div>
+
+  <div data-panels>
+    {main.map(({ id, data }) => (
+      <article class={`panel tone-${data.tone}`} style={`view-transition-name: panel-${id}`} data-panel>
+        <div class="words">
+          <h2><a href={`/projects/${id}/`}><Title text={data.title} /></a></h2>
+          <p class="line">{data.line}</p>
+          <p>{data.status}. {data.dates}.</p>
+        </div>
+        <Visual id={data.sim!} />
+      </article>
+    ))}
+  </div>
+
+  <section class="column others" aria-labelledby="others">
+    <h2 id="others">Also in progress</h2>
+    {others.map(({ id, data }) => (
+      <article id={id}>
+        <h3><a href={data.repo}>{data.title}</a></h3>
+        <p>{data.line}</p>
+        {data.credit && <p>{data.credit}</p>}
+        <p class="quiet">{data.status} {data.dates}.</p>
+      </article>
+    ))}
+  </section>
+</Base>
+
+<style>
+  .opening .button { margin-top: 1.5rem; }
+  .panel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 5vw, 6rem); min-height: min(44rem, 86vh); padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 7vw, 8rem); background: var(--field); color: var(--ink); overflow: hidden; }
+  .panel:nth-child(even) .words { order: 1; }
+  .panel h2 { font-size: clamp(2.1rem, 4.9vw, 5rem); font-weight: 880; font-stretch: 112%; line-height: 0.98; letter-spacing: -0.03em; overflow-wrap: break-word; }
+  .panel a { color: var(--ink); text-decoration: none; }
+  .panel a::after { content: ''; position: absolute; inset: 0; }
+  .panel:hover h2 a { text-decoration: underline; text-decoration-thickness: 0.07em; }
+  .panel a:focus-visible { outline: none; }
+  .panel:has(a:focus-visible) { outline: 5px solid var(--ink); outline-offset: -12px; }
+  .line { margin-block: 1.25rem 1rem; font-size: var(--step-1); line-height: 1.35; }
+  .others { padding-block: 4.5rem 2rem; }
+  .others article { margin-top: 2rem; scroll-margin-top: 2rem; }
+  .others article p { margin-top: 0.4rem; }
+  .others h3 { font-size: var(--step-1); }
+  .quiet { color: var(--quiet); }
+  @media (max-width: 52rem) {
+    .panel { grid-template-columns: 1fr; min-height: 0; padding-block: 3rem; }
+    .panel:nth-child(even) .words { order: 0; }
+  }
+</style>
+
+<script>
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const button = document.querySelector<HTMLButtonElement>('[data-still-toggle]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const visible = new WeakSet<Element>();
+  let paused = false;
+  const update = () => panels.forEach((p) => p.toggleAttribute('data-still', paused || !visible.has(p)));
+
+  button.hidden = still.matches;
+  // Panels only move while they're on screen.
+  const watcher = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+    update();
+  });
+  panels.forEach((p) => watcher.observe(p));
+  button.addEventListener('click', () => {
+    paused = !paused;
+    button.textContent = paused ? 'Play the moving pictures' : 'Pause the moving pictures';
+    update();
+  });
+</script>

@@ -1,0 +1,82 @@
+---
+import { bandEnds, bandPath, flows, layout, links, shortestPath, stations } from '../scripts/network';
+
+// The still picture used without JavaScript. The script redraws it to fit the window.
+const g = layout(1440, 828, 700);
+const drawn = flows.map((flow) => ({ flow, route: shortestPath(flow.from, flow.to, new Set())! }));
+const ends = new Set(flows.flatMap((flow) => [flow.from, flow.to]));
+---
+<section class="stage" data-network aria-labelledby="name">
+  <!-- The text comes first, so the keyboard reaches the contact links before the network. -->
+  <div class="text"><slot /></div>
+
+  <div class="drawing" data-drawing>
+    <svg viewBox={`0 0 ${g.width} ${g.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-canvas>
+      <g data-idle>
+        {links.map((l) => {
+          const a = g.at.get(l.a)!;
+          const b = g.at.get(l.b)!;
+          return <path class="idle" d={`M${a.x} ${a.y}L${b.x} ${b.y}`} stroke-width={g.band * 0.6} />;
+        })}
+      </g>
+      <g data-bands>
+        {drawn.map(({ flow, route }) => <path class={`band band-${flow.id}`} d={bandPath(route, flow.lane, g)} stroke-width={g.band} />)}
+      </g>
+      <g data-packets></g>
+      <g data-stations>
+        {stations.filter((s) => !ends.has(s.id)).map((s) => <circle class="station" cx={g.at.get(s.id)!.x} cy={g.at.get(s.id)!.y} r={g.band * 0.62} />)}
+        {drawn.flatMap(({ flow, route }) => bandEnds(route, flow.lane, g)).map((p) => <circle class="station end" cx={p.x} cy={p.y} r={g.band * 0.85} />)}
+      </g>
+    </svg>
+    <div class="labels" data-labels aria-hidden="true"></div>
+    <div class="links needs-js" data-links role="group" aria-label="Links in the simulated network"></div>
+  </div>
+
+  <div class="controls needs-js">
+    <p data-status role="status">Simulation. Click a link to cut it.</p>
+    <button type="button" data-repair hidden>Repair links</button>
+    <button type="button" data-pause>Pause</button>
+  </div>
+</section>
+
+<style>
+  .stage { position: relative; display: grid; place-items: center; min-height: max(calc(100svh - var(--header)), 49rem); isolation: isolate; }
+  .drawing { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  svg { width: 100%; height: 100%; }
+  .stage :global(.idle) { stroke: var(--idle); fill: none; stroke-linecap: round; transition: opacity 0.2s; }
+  .stage :global(.idle.cut) { stroke-dasharray: 5 9; opacity: 0.75; }
+  .stage :global(.band) { fill: none; stroke-linejoin: round; }
+  .stage :global(.band-1) { stroke: var(--lane-1); }
+  .stage :global(.band-2) { stroke: var(--lane-2); }
+  .stage :global(.band-3) { stroke: var(--lane-3); }
+  .stage :global(.packet-1) { fill: var(--packet-1); }
+  .stage :global(.packet-2) { fill: var(--packet-2); }
+  .stage :global(.packet-3) { fill: var(--packet-3); }
+  .stage :global(.station) { fill: var(--node); stroke: var(--node-ring); stroke-width: 3; }
+  .stage :global(.end) { fill: var(--node-ring); }
+
+  .labels :global(span) { position: absolute; padding: 0 0.3rem; background: var(--bg); color: var(--text); font-size: 0.875rem; line-height: 1.35; white-space: nowrap; border-radius: 3px; }
+
+  .links :global(button) { position: absolute; padding: 0; border: 0; border-radius: 999px; background: none; }
+  .links :global(button::after) { content: ''; position: absolute; left: 50%; top: 50%; width: 1.5rem; height: 1.5rem; margin: -0.75rem; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 4px var(--node-ring); transform: scale(0); transition: transform 0.16s; }
+  .links :global(button:hover::after), .links :global(button:focus-visible::after) { transform: scale(1); }
+  .links :global(button[aria-pressed='true']::after) { transform: scale(1); background: var(--node-ring); box-shadow: inset 0 0 0 4px var(--node-ring), 0 0 0 5px var(--bg); }
+
+  .text { width: min(100% - 2 * var(--gutter), var(--column)); margin-block: 6.5rem 9.5rem; background: var(--bg); }
+
+  .controls { position: absolute; inset: auto 0 1.25rem; display: flex; justify-content: center; align-items: center; gap: 0.75rem; width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin-inline: auto; padding-left: 0.75rem; background: var(--bg); font-size: var(--step--1); }
+  .controls button { min-height: 2.75rem; padding-inline: 1rem; border: 0; border-radius: 0.5rem; background: var(--button); color: var(--on-button); font-weight: 650; white-space: nowrap; }
+
+  @media (max-width: 68.74rem) {
+    .stage { display: flex; flex-direction: column; min-height: 0; }
+    .text { order: 0; margin-block: 1.25rem 1.5rem; }
+    .drawing { position: relative; inset: auto; order: 1; width: 100%; height: clamp(22rem, 58vw, 32rem); }
+    .controls { position: static; order: 2; justify-content: space-between; width: min(100% - 2 * var(--gutter), var(--column)); margin-block: 0.5rem 1rem; padding: 0; }
+  }
+</style>
+
+<script>
+  import { mountNetwork } from '../scripts/network-view';
+  const stage = document.querySelector<HTMLElement>('[data-network]');
+  if (stage) mountNetwork(stage);
+</script>

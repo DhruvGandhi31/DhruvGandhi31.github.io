@@ -1,0 +1,50 @@
+---
+---
+<button class="switch needs-js" type="button" data-theme-switch>
+  <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+    <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3"></circle>
+    <path d="M16 3a13 13 0 0 1 0 26Z" fill="currentColor"></path>
+  </svg>
+  <span class="to-dark">Switch to dark mode</span>
+  <span class="to-light">Switch to light mode</span>
+</button>
+
+<style>
+  .switch { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; min-width: 2.75rem; padding: 0; border: 0; background: none; color: var(--link); font-size: var(--step--1); }
+  .switch svg { transition: transform 0.5s cubic-bezier(0.3, 0, 0.1, 1); }
+  :global([data-theme='dark']) .switch svg { transform: rotate(180deg); }
+  :global([data-theme='dark']) .to-dark, :global([data-theme='light']) .to-light { display: none; }
+  .switch:hover span { text-decoration: underline; text-underline-offset: 0.22em; }
+  @media (max-width: 52rem) {
+    /* Icon only, but the label stays available to screen readers. */
+    .switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-switch]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function apply(theme: string) {
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue(theme === 'dark' ? '--espresso' : '--cream').trim());
+  }
+
+  button?.addEventListener('click', async () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', next); } catch { /* private mode: the choice lasts for this page only */ }
+    if (still.matches || !document.startViewTransition) return apply(next);
+    root.dataset.sweep = '';
+    const sweep = document.startViewTransition(() => apply(next));
+    await sweep.finished.catch(() => {});
+    delete root.dataset.sweep;
+  });
+
+  // Follow the system setting until the visitor makes a choice.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch { /* ignore */ }
+    if (!saved) apply(event.matches ? 'dark' : 'light');
+  });
+</script>

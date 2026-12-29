@@ -1,0 +1,128 @@
+---
+/** The moving picture on each project panel. Pure SVG and CSS, so it costs no JavaScript. */
+const { id } = Astro.props as { id: string };
+const seats = Array.from({ length: 35 }, (_, i) => ({ x: 60 + (i % 7) * 70, y: 40 + Math.floor(i / 7) * 70, n: i }));
+const taken = new Set([1, 4, 9, 12, 13, 20, 22, 26, 29, 33]);
+const bundles = Array.from({ length: 35 }, (_, i) => ({ x: 176 + (i % 7) * 37, y: 332 - Math.floor(i / 7) * 48, n: i }));
+---
+<svg viewBox="0 0 600 420" aria-hidden="true" class={`visual ${id}`}>
+  {id === 'raft' && (
+    <Fragment>
+      <path class="link" d="M130 300 300 105 470 300Z" />
+      {[[300, 105], [130, 300], [470, 300]].map(([x, y], i) => (
+        <g class={`server s${i}`}>
+          <circle class="halo" cx={x} cy={y} r="92" />
+          <circle class="body" cx={x} cy={y} r="70" />
+        </g>
+      ))}
+    </Fragment>
+  )}
+  {id === 'relay' && (
+    <Fragment>
+      <path class="wave w1" d="M20 170a60 60 0 0 1 0 90" /><path class="wave w2" d="M52 142a100 100 0 0 1 0 146" /><path class="wave w3" d="M84 114a140 140 0 0 1 0 202" />
+      <rect class="tank" x="154" y="112" width="292" height="276" rx="28" />
+      {bundles.map((b) => <rect class="bundle" x={b.x} y={b.y} width="29" height="38" rx="5" style={`--n:${b.n}`} />)}
+      <path class="lid" d="M154 78h292" />
+      <circle class="earth" cx="532" cy="250" r="62" />
+    </Fragment>
+  )}
+  {id === 'streams' && (
+    <Fragment>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const y = 40 + i * 85;
+        const end = 170 + i * 20;
+        const d = `M0 ${y}H${150 + Math.abs(i - 2) * 18}C${300} ${y} ${260} ${end} ${420} ${end}H600`;
+        return <Fragment><path class={`stream c${i % 3}`} d={d} /><path class="batch" d={d} style={`--n:${i}`} /></Fragment>;
+      })}
+      <circle class="collector" cx="455" cy="210" r="84" />
+    </Fragment>
+  )}
+  {id === 'seats' && (
+    <Fragment>
+      {seats.map((s) => <rect class:list={['seat', { taken: taken.has(s.n), prize: s.n === 17 }]} x={s.x} y={s.y} width="56" height="56" rx="12" />)}
+      <circle class="buyer b1" cx="298" cy="208" r="20" />
+      <circle class="buyer b2" cx="298" cy="208" r="20" />
+    </Fragment>
+  )}
+  {id === 'checks' && (
+    <Fragment>
+      <path class="belt" d="M0 170H600" />
+      <g class="card ok"><rect x="-38" y="-50" width="76" height="100" rx="10" /></g>
+      <g class="card bad"><rect x="-38" y="-50" width="76" height="100" rx="10" /></g>
+      <circle class="lens" cx="300" cy="170" r="118" />
+      <path class="handle" d="M384 254 470 340" />
+    </Fragment>
+  )}
+  {id === 'limits' && (
+    <Fragment>
+      {[168, 112, 56].map((r) => <path class="track" d={`M${300 - r} 215A${r} ${r} 0 1 1 300 ${215 + r}`} />)}
+      {[168, 112, 56].map((r, i) => <path class={`arc a${i}`} pathLength="100" d={`M${300 - r} 215A${r} ${r} 0 1 1 300 ${215 + r}`} />)}
+      <path class="stop" d="M288 215V415" />
+    </Fragment>
+  )}
+</svg>
+
+<style>
+  .visual { width: 100%; height: auto; overflow: visible; }
+
+  .link { fill: none; stroke: var(--deep); stroke-width: 26; stroke-linejoin: round; }
+  .body { fill: var(--shape-2); }
+  .halo { fill: var(--shape); transform-box: fill-box; transform-origin: center; transform: scale(0.7); }
+  .server.s0 .halo { transform: scale(1); }
+  .server.s0 .halo { animation: lead 12s infinite; }
+  .server.s1 .halo { animation: lead 12s -8s infinite; }
+  .server.s2 .halo { animation: lead 12s -4s infinite; }
+  .server .body { animation: gone 12s infinite; }
+  .server.s1 .body { animation-delay: -8s; }
+  .server.s2 .body { animation-delay: -4s; }
+  @keyframes lead { 0% { transform: scale(0.7); } 4%, 29% { transform: scale(1); } 33%, 100% { transform: scale(0.7); } }
+  @keyframes gone { 0%, 29% { opacity: 1; } 32%, 48% { opacity: 0.15; } 53%, 100% { opacity: 1; } }
+
+  .tank { fill: var(--deep); }
+  .bundle { fill: var(--shape); animation: load 9s infinite; }
+  .bundle { --in: calc(var(--n) * 0.11s); animation-delay: var(--in); animation-fill-mode: backwards; }
+  @keyframes load { 0% { opacity: 0; transform: translateY(-120px); } 4%, 74% { opacity: 1; transform: none; } 80%, 100% { opacity: 0; transform: translateX(150px); } }
+  .lid { stroke: var(--shape); stroke-width: 26; stroke-linecap: round; transform-origin: 300px 78px; animation: shut 9s infinite; }
+  @keyframes shut { 0%, 42% { transform: scaleX(0); } 48%, 90% { transform: scaleX(1); } 96%, 100% { transform: scaleX(0); } }
+  .wave { fill: none; stroke: var(--shape-2); stroke-width: 18; stroke-linecap: round; animation: call 9s infinite; }
+  .w2 { animation-delay: 0.15s; } .w3 { animation-delay: 0.3s; }
+  @keyframes call { 0%, 42% { opacity: 1; } 48%, 90% { opacity: 0.35; } 96%, 100% { opacity: 1; } }
+  .earth { fill: var(--shape-2); }
+
+  .stream { fill: none; stroke-width: 20; stroke: var(--shape); }
+  .stream.c1 { stroke: var(--shape-2); }
+  .stream.c2 { stroke: var(--deep); }
+  .batch { fill: none; stroke: var(--field); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 26 134; animation: flow 3.2s linear infinite; animation-delay: calc(var(--n) * -0.7s); }
+  @keyframes flow { to { stroke-dashoffset: -320; } }
+  .collector { fill: var(--shape); stroke: var(--field); stroke-width: 14; }
+
+  .seat { fill: var(--deep); }
+  .seat.taken { fill: var(--shape-2); }
+  .seat.prize { fill: var(--shape); animation: held 6s infinite; }
+  @keyframes held { 0%, 38% { fill: var(--deep); } 42%, 92% { fill: var(--shape); } 97%, 100% { fill: var(--deep); } }
+  .buyer { stroke: var(--field); stroke-width: 6; }
+  .b1 { fill: var(--ink); animation: win 6s infinite; }
+  .b2 { fill: var(--shape-2); transform: translate(190px, -30px); animation: lose 6s infinite; }
+  @keyframes win { 0% { transform: translate(-300px, 90px); } 38%, 90% { transform: none; opacity: 1; } 96%, 100% { transform: none; opacity: 0; } }
+  @keyframes lose { 0% { transform: translate(290px, -170px); opacity: 1; } 39% { transform: translate(34px, -20px); } 47%, 88% { transform: translate(190px, -30px); opacity: 1; } 95%, 100% { transform: translate(290px, -170px); opacity: 0; } }
+
+  .visual.checks { overflow: hidden; } /* Keeps the cards off the text beside it. */
+  /* A bad draft reaches the lens and drops off the belt. A good one carries on. */
+  .belt { stroke: var(--deep); stroke-width: 30; }
+  .card.ok rect { fill: var(--shape); }
+  .card.bad rect { fill: var(--shape-2); }
+  .card.ok { transform: translate(520px, 170px); animation: through 8s -1.5s infinite; }
+  .card.bad { transform: translate(230px, 350px) rotate(-24deg); animation: refused 8s -1.5s infinite; }
+  .lens { fill: none; stroke: var(--ink); stroke-width: 26; }
+  .handle { stroke: var(--ink); stroke-width: 40; stroke-linecap: round; }
+  @keyframes through { 0% { transform: translate(-60px, 170px); } 18%, 28% { transform: translate(300px, 170px); } 46%, 100% { transform: translate(680px, 170px); } }
+  @keyframes refused { 0%, 40% { transform: translate(-60px, 170px); } 58%, 68% { transform: translate(300px, 170px); } 76%, 90% { transform: translate(230px, 350px) rotate(-24deg); opacity: 1; } 97%, 100% { transform: translate(230px, 350px) rotate(-24deg); opacity: 0; } }
+
+  /* Three jobs run round until they hit the limit. */
+  .track { fill: none; stroke-width: 40; stroke: var(--deep); }
+  .arc { fill: none; stroke-width: 40; stroke: var(--shape); stroke-dasharray: 100 200; animation: spend 7s -1.4s infinite; }
+  .a1 { stroke: var(--shape-2); animation-delay: -1.05s; }
+  .a2 { stroke: var(--ink); animation-delay: -0.7s; }
+  .stop { stroke: var(--ink); stroke-width: 24; }
+  @keyframes spend { 0% { stroke-dashoffset: 100; } 45%, 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+</style>

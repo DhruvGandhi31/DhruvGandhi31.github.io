@@ -1,0 +1,87 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Title from '../../components/Title.astro';
+import { resume } from '../../data/site';
+
+const entries = (await getCollection('timeline')).sort((a, b) => b.data.order - a.data.order);
+const items = await Promise.all(entries.map(async (entry) => {
+  const project = entry.data.project ? await getEntry('projects', entry.data.project) : undefined;
+  if (entry.data.project && !project) throw new Error(`${entry.id}: no project called ${entry.data.project}`);
+  const href = project && (project.data.main ? `/projects/${project.id}/` : `/projects/#${project.id}`);
+  return { entry, href, Content: (await render(entry)).Content };
+}));
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Timeline: Dhruv Gandhi" description="Dhruv Gandhi's study, projects, work and awards, newest first.">
+  <div class="column opening">
+    <h1>Timeline</h1>
+    <p>Study, work and projects, newest first. The tools I used are listed at the end.</p>
+    {resume && <p class="resume"><a href={resume.href}>{resume.text}</a></p>}
+  </div>
+
+  <div class="column route" data-route>
+    <svg data-line aria-hidden="true"></svg>
+    <ol>
+      {items.map(({ entry, href, Content }) => (
+        <li class:list={{ current: entry.data.current }} data-stop data-lane={entry.data.kind === 'project' ? 1 : 0}>
+          <span class="dot" data-dot></span>
+          <div>
+            <h2>{href ? <a href={href}><Title text={entry.data.title} /></a> : entry.data.title}</h2>
+            <p class="where">{entry.data.organisation}<br />{entry.data.dates}</p>
+            <Content />
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <section class="column tools" aria-labelledby="tools">
+    <h2 id="tools">Tools, by the project I used them in</h2>
+    <dl>
+      {projects.map((p) => <div><dt>{p.data.title}</dt><dd>{p.data.tools}</dd></div>)}
+    </dl>
+    {resume && <p><a href={resume.href}>{resume.text}</a></p>}
+  </section>
+</Base>
+
+<style>
+  .opening .resume { font-size: var(--step-0); }
+  .route { position: relative; padding-top: 5.5rem; }
+  [data-line] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  [data-line] :global(path) { fill: none; }
+  [data-line] :global(.bed) { stroke: var(--idle); }
+  [data-line] :global(.l1) { stroke: var(--lane-1); }
+  [data-line] :global(.l2) { stroke: var(--lane-2); }
+  [data-line] :global(.l3) { stroke: var(--lane-3); }
+
+  ol { position: relative; }
+  /* Without JavaScript the route is a plain straight line. */
+  :global(html:not(.js)) ol::before { content: ''; position: absolute; left: 1.05rem; top: 1rem; bottom: 2rem; width: 0.7rem; background: var(--rule); }
+  li { position: relative; padding: 0 0 3.25rem 7.25rem; }
+  .dot { position: absolute; left: 0.65rem; top: 0.2rem; width: 1.5rem; height: 1.5rem; border: 4px solid var(--node-ring); border-radius: 50%; background: var(--node); transition: background 0.3s, transform 0.3s; }
+  [data-lane='1'] .dot { left: 3.4rem; }
+  .dot:global([data-lit]) { background: var(--node-ring); }
+  .current .dot { width: 2.5rem; height: 2.5rem; left: 0.15rem; top: -0.3rem; border-width: 6px; background: var(--accent); box-shadow: 0 0 0 6px var(--bg); }
+  .current .dot:global([data-lit]) { background: var(--accent); }
+  .where { margin-block: 0.35rem 0.7rem; color: var(--quiet); }
+  li :global(ul) { display: grid; gap: 0.35rem; }
+
+  .tools { padding-block: 2rem 3rem; }
+  dl { margin-block: 1.5rem; }
+  dl div { padding-block: 0.8rem; }
+  dt { font-weight: 700; }
+  dd { margin: 0; }
+  @media (max-width: 40rem) {
+    li { padding-left: 4.6rem; }
+    .dot { left: 0; }
+    [data-lane='1'] .dot { left: 1.75rem; }
+    .current .dot { left: -0.5rem; }
+  }
+</style>
+
+<script>
+  import { mountRoute } from '../../scripts/route';
+  const route = document.querySelector<HTMLElement>('[data-route]');
+  if (route) mountRoute(route);
+</script>

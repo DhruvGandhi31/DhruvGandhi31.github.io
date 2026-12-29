@@ -1,0 +1,15 @@
+---
+import { email, github, linkedin } from '../data/site';
+---
+<footer>
+  <p>
+    Dhruv Gandhi, Sydney.
+    {[email, linkedin, github].map((link) => <a href={link.href}>{link.label}</a>)}
+  </p>
+</footer>
+
+<style>
+  footer { padding: 2.5rem var(--gutter); color: var(--quiet); font-size: var(--step--1); }
+  p { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 1.25rem; }
+  a { color: inherit; padding-block: 0.6rem; }
+</style>

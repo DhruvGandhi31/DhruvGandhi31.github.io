@@ -1,0 +1,72 @@
+---
+import '../../styles/sim.css';
+import { MAX_CALLS, MAX_SECONDS, steps } from '../../scripts/sims/limits-model';
+const { title } = Astro.props as { title: string };
+---
+<section class="sim" data-limits aria-labelledby="sim-title">
+  <h2 id="sim-title">{title}</h2>
+  <p class="about">A simulation with made-up steps and times. Choose what goes wrong, then run the job. The limits work the way the real worker applies them.</p>
+
+  <div class="meters">
+    <div>
+      <p><span>AI calls</span> <strong data-calls>0 of {MAX_CALLS}</strong></p>
+      <div class="meter" data-calls-bar><span></span></div>
+    </div>
+    <div>
+      <p><span>Time</span> <strong data-seconds>0 of {MAX_SECONDS} s</strong></p>
+      <div class="meter" data-seconds-bar><span></span></div>
+    </div>
+  </div>
+
+  <ol class="line">
+    {steps.map((step, i) => (
+      <li data-step data-state="pending">
+        <h3>{step.name}</h3>
+        <p data-name>pending</p>
+        <select class="needs-js" aria-label={`What ${step.name} does`}>
+          <option value="normal">Behaves</option>
+          <option value="loop" selected={i === 2}>Keeps calling AI</option>
+          <option value="hang">Hangs</option>
+        </select>
+      </li>
+    ))}
+  </ol>
+  <p class="record">Recorded result: <strong data-result>nothing yet</strong></p>
+
+  <div class="controls needs-js">
+    <button class="button" type="button" data-run>Run the job</button>
+    <label><input type="checkbox" data-edited /> Edit the file after it’s registered</label>
+  </div>
+  <p class="status needs-js" role="status" data-status>Summarise is set to call the AI over and over.</p>
+  <p class="status no-js">The simulation needs JavaScript. In short: a step that asks for too many AI calls is refused, a step that hangs is cut off, the steps after it are skipped, and the result is recorded either way.</p>
+</section>
+
+<style>
+  .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem clamp(1.5rem, 5vw, 4rem); margin-top: 2rem; }
+  .meters p { display: flex; justify-content: space-between; gap: 1rem; }
+  /* The bar runs up to a hard stop. */
+  .meter { height: 2.5rem; margin-top: 0.4rem; background: var(--deep); border-right: 0.75rem solid var(--ink); }
+  .meter span { display: block; height: 100%; background: var(--shape); transform: scaleX(var(--full, 0)); transform-origin: left; transition: transform 0.25s linear; }
+
+  .line { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.75rem; }
+  .line li { display: flex; flex-direction: column; padding: 1.1rem 1.2rem 1.2rem; border-radius: 0.75rem; background: var(--deep); color: var(--ink); transition: background 0.2s, color 0.2s; }
+  h3 { color: inherit; }
+  .line p { margin-bottom: 1rem; font-weight: 600; }
+  .line p::first-letter { text-transform: uppercase; }
+  .line [data-state='running'] { box-shadow: 0 0 0 5px var(--ink); }
+  .line [data-state='succeeded'] { background: var(--shape); color: var(--shape-ink); }
+  .line :is([data-state='failed'], [data-state='timed out']) { background: var(--ink); color: var(--field); }
+  .line [data-state='skipped'] { background: none; box-shadow: inset 0 0 0 3px var(--deep); }
+  select { width: 100%; min-height: 2.75rem; margin-top: auto; padding: 0.4rem 0.5rem; border: 2px solid currentColor; border-radius: 0.5rem; background: var(--field); color: var(--ink); font: 500 1rem var(--body); cursor: pointer; }
+  .record { margin-top: 1.5rem; font-size: var(--step-1); }
+  .controls label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding-inline: 0.5rem; font-weight: 600; cursor: pointer; }
+  .controls input { flex: none; appearance: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin: 0; border: 3px solid var(--ink); border-radius: 5px; cursor: pointer; }
+  .controls input:checked::after { content: ''; width: 0.75rem; height: 0.75rem; border-radius: 2px; background: var(--ink); }
+  @media (max-width: 52rem) { .line { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 34rem) { .meters { grid-template-columns: 1fr; } .line { grid-template-columns: 1fr; gap: 0.75rem; } .line li { display: grid; grid-template-columns: minmax(0, 1fr) 10.5rem; align-items: center; column-gap: 0.75rem; padding: 0.8rem 0.9rem; } .line p { margin: 0; } .line select { grid-column: 2; grid-row: 1 / 3; margin: 0; } }
+</style>
+
+<script>
+  import { mountLimits } from '../../scripts/sims/limits';
+  document.querySelectorAll<HTMLElement>('[data-limits]').forEach(mountLimits);
+</script>

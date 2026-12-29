@@ -1,0 +1,6 @@
+---
+/** A project title. Short hyphenated words such as "Key-Value" stay on one line. */
+const { text } = Astro.props as { text: string };
+const words = text.split(' ');
+---
+{words.map((word, i) => <Fragment>{i > 0 && ' '}{/-/.test(word) && word.length <= 10 ? <span style="white-space: nowrap">{word}</span> : word}</Fragment>)}

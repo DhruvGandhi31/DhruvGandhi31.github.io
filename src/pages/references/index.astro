@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { email } from '../../data/site';
+
+const people = (await getCollection('references')).sort((a, b) => a.data.order - b.data.order);
+const quotes = await Promise.all(people.map(async (p) => ({ ...p.data, quoted: !!p.body?.trim(), Content: (await render(p)).Content })));
+---
+<Base title="References: Dhruv Gandhi" description="Who to ask about Dhruv Gandhi’s work.">
+  <div class="column opening">
+    <h1>References</h1>
+    <p>This is who to ask about my work. <a href={email.href}>Email me</a> and I’ll put you in touch.</p>
+  </div>
+
+  {quotes.length > 0 && (
+    <section class="tone-sand" data-quotes aria-label="People">
+      {quotes.map((q, i) => (
+        <figure data-quote data-first={i === 0 ? '' : undefined}>
+          {q.quoted
+            ? <Fragment><blockquote><q.Content /></blockquote><figcaption><strong>{q.name}</strong><br />{q.role}</figcaption></Fragment>
+            : <Fragment><h2>{q.name}</h2><p class="role">{q.role}</p></Fragment>}
+        </figure>
+      ))}
+      {quotes.length > 1 && (
+        <div class="controls needs-js">
+          <button class="button" type="button" data-next>Next quote</button>
+          <span role="status" data-count>1 of {quotes.length}</span>
+        </div>
+      )}
+    </section>
+  )}
+</Base>
+
+<style>
+  section { display: grid; align-content: center; gap: 2.5rem; min-height: min(46rem, 78vh); padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 7vw, 8rem); background: var(--field); color: var(--ink); }
+  blockquote, h2 { font: 850 clamp(2rem, 6.3vw, 6rem) / 1.02 var(--display); font-stretch: 105%; letter-spacing: -0.03em; text-wrap: balance; }
+  h2 { color: inherit; font-size: clamp(2.4rem, 1.9rem + 5.2vw, 7rem); }
+  figcaption, .role { margin-top: 2rem; font-size: var(--step-1); line-height: 1.35; }
+  .controls { display: flex; align-items: center; gap: 1.25rem; }
+  /* Without JavaScript every quote shows, one under the other. */
+  :global(html.js) figure:not([data-first]):not(:global([data-on])) { display: none; }
+  :global(html.js) [data-ready] figure:not(:global([data-on])) { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    figure:global([data-on]) blockquote { animation: widen 0.6s cubic-bezier(0.2, 0, 0, 1); }
+    @keyframes widen { from { font-stretch: 60%; } }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-quotes]');
+  const quotes = [...document.querySelectorAll<HTMLElement>('[data-quote]')];
+  let current = 0;
+  root?.querySelector('[data-next]')?.addEventListener('click', () => {
+    root.dataset.ready = '';
+    current = (current + 1) % quotes.length;
+    quotes.forEach((q, i) => q.toggleAttribute('data-on', i === current));
+    root.querySelector('[data-count]')!.textContent = `${current + 1} of ${quotes.length}`;
+  });
+</script>

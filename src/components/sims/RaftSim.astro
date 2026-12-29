@@ -1,0 +1,75 @@
+---
+import '../../styles/sim.css';
+const { title } = Astro.props as { title: string };
+const R = 46;
+---
+<section class="sim" data-raft aria-labelledby="sim-title">
+  <h2 id="sim-title">{title}</h2>
+  <p class="about">A simulation in your browser, running about ten times slower than the real cluster. The ring around a follower is its patience. If it runs out before the leader checks in, that server stands for election.</p>
+
+  <div class="cluster" data-cluster>
+    <svg class="wires" data-wires aria-hidden="true"></svg>
+    {[0, 1, 2].map((i) => (
+      <div class="server" data-server={i} data-role={i === 0 ? 'leader' : 'follower'}>
+        <div class="disc">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="face" cx="50" cy="50" r="43.5" />
+            <circle class="track" cx="50" cy="50" r={R} />
+            <circle class="patience" cx="50" cy="50" r={R} pathLength="100" stroke-dasharray={i === 0 ? '0 100' : '70 100'} transform="rotate(-90 50 50)" data-patience />
+          </svg>
+          <p><strong>Server {i + 1}</strong><span data-role-name>{i === 0 ? 'Leader' : 'Follower'}</span><span>Term <span data-term>1</span></span></p>
+        </div>
+        <div class="log" data-log role="img" aria-label="1 entry, 1 committed"><i class="saved empty"></i></div>
+        <button class="button quiet needs-js" type="button" data-cut aria-pressed="false">Cut off<span class="visually-hidden"> server {i + 1}</span></button>
+      </div>
+    ))}
+  </div>
+
+  <p class="key"><span><i class="saved"></i> saved on a majority</span><span><i></i> not yet</span><span><i class="saved empty"></i> the empty entry a new leader writes</span></p>
+
+  <div class="controls needs-js">
+    <button class="button" type="button" data-write>Write a value</button>
+    <button class="button quiet" type="button" data-pause>Pause</button>
+  </div>
+  <p class="status needs-js" role="status" data-status>Server 1 is the leader. Cut it off and see who takes over.</p>
+  <p class="status no-js">The simulation needs JavaScript. In short: when the leader is cut off, the first server to run out of patience asks the others for votes, and two votes out of three make a new leader.</p>
+</section>
+
+<style>
+  .cluster { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.75rem, 6vw, 5rem); margin-top: 2.5rem; padding-top: 4rem; }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .wires :global(path) { fill: none; stroke: var(--deep); stroke-width: 10; }
+  .wires :global(path.cut) { stroke-dasharray: 6 12; }
+  .wires :global(circle) { fill: var(--ink); }
+  .wires :global(circle.vote) { fill: var(--shape); }
+  .server { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.9rem; min-width: 0; }
+  .disc { position: relative; width: 100%; max-width: 14.5rem; aspect-ratio: 1; display: grid; place-items: center; }
+  .disc svg { position: absolute; inset: 0; }
+  .face { fill: var(--deep); transition: fill 0.25s; }
+  .track { fill: none; stroke: var(--field); stroke-width: 7; }
+  .patience { fill: none; stroke: var(--shape-2); stroke-width: 7; }
+  .disc p { position: relative; text-align: center; line-height: 1.3; font-size: clamp(0.875rem, 2.4vw, 1.125rem); }
+  .disc p > * { display: block; }
+  .disc p span span { display: inline; }
+  [data-role='leader'] .face { fill: var(--shape); }
+  [data-role='leader'] .disc p { color: var(--shape-ink); }
+  [data-role='leader'] .track { stroke: var(--shape); }
+  [data-role='candidate'] .face { fill: var(--shape-2); }
+  [data-role='candidate'] .disc p { color: var(--espresso); }
+  .server[data-cut-off] .face, .server[data-cut-off] .track { fill: var(--field); stroke: none; }
+  .server[data-cut-off] .patience { opacity: 0.4; }
+  .server[data-cut-off] .disc p { color: var(--ink); }
+  [data-cut-off] .disc { outline: 3px dashed var(--ink); outline-offset: -3px; border-radius: 50%; }
+  .log { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 4px; min-height: 2.6rem; max-width: 9rem; }
+  .log :global(i), .key i { display: inline-block; width: 1.1rem; height: 1.1rem; border: 3px solid var(--ink); border-radius: 4px; }
+  .log :global(i.saved), .key i.saved { background: var(--ink); }
+  .log :global(i.empty), .key i.empty { border-radius: 50%; }
+  .key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; margin-top: 1.5rem; font-size: var(--step--1); }
+  .key span { display: flex; align-items: center; gap: 0.5rem; }
+  @media (max-width: 30rem) { .server .button { padding-inline: 0.6rem; } }
+</style>
+
+<script>
+  import { mountRaft } from '../../scripts/sims/raft';
+  document.querySelectorAll<HTMLElement>('[data-raft]').forEach(mountRaft);
+</script>

@@ -1,0 +1,69 @@
+---
+import '../../styles/sim.css';
+import { CAPACITY } from '../../scripts/sims/relay-model';
+const { title } = Astro.props as { title: string };
+---
+<section class="sim" data-relay aria-labelledby="sim-title">
+  <h2 id="sim-title">{title}</h2>
+  <p class="about">A simulation, simplified from one real test run. Each square is a 50 kB bundle on its way from the Moon to Earth. The relay can hold {CAPACITY} of them while it waits for its link to Earth.</p>
+
+  <div class="path">
+    <div class="end">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path class="solid" d="M8 78h84a42 42 0 0 0-84 0Z" /><path class="mast" d="M50 36V10" /><circle class="solid" cx="50" cy="12" r="8" /></svg>
+      <p>Probes<strong><span data-sent>0</span> sent</strong></p>
+    </div>
+    <div class="relay" data-tank data-state="on">
+      <p class="receiver"><span class="ear" aria-hidden="true"></span><span data-receiver>Receiver on</span></p>
+      <div class="cells" role="img" aria-label="0 bundles stored" data-cells>{Array.from({ length: CAPACITY }, () => <i></i>)}</div>
+      <p>Relay<strong><span data-stored>0</span> of {CAPACITY} stored</strong></p>
+    </div>
+    <div class="end">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="solid" cx="50" cy="50" r="42" /><path class="cutout" d="M8 50h84M50 8c-28 24-28 60 0 84M50 8c28 24 28 60 0 84" /></svg>
+      <p>Earth<strong><span data-delivered>0</span> delivered</strong></p>
+    </div>
+  </div>
+  <p class="lost" data-lost-row><strong><span data-lost>0</span> lost</strong> <span class="lost-marks" data-lost-marks aria-hidden="true"></span></p>
+
+  <div class="controls needs-js">
+    <button class="button" type="button" data-send>Send 10 bundles</button>
+    <button class="button" type="button" data-open>Open the link to Earth</button>
+    <button class="button quiet" type="button" data-reset>Start again</button>
+  </div>
+  <p class="status needs-js" role="status" data-status>The link to Earth is closed. Keep sending and see what happens when the relay is full.</p>
+  <p class="status no-js">The simulation needs JavaScript. In short: when the relay fills up, its receiver shuts down. Emptying the relay doesn’t turn it back on, so everything sent afterwards is lost.</p>
+</section>
+
+<style>
+  .path { display: grid; grid-template-columns: 1fr minmax(0, 2.4fr) 1fr; align-items: center; gap: clamp(1rem, 4vw, 3.5rem); margin-top: 2.5rem; }
+  .path p { text-align: center; line-height: 1.35; }
+  .path strong { display: block; font: 800 var(--step-1) / 1.2 var(--display); font-variant-numeric: tabular-nums; }
+  .end svg { width: min(100%, 7rem); margin: 0 auto 0.6rem; }
+  .solid { fill: var(--shape); }
+  .mast { stroke: var(--shape); stroke-width: 7; }
+  .cutout { fill: none; stroke: var(--field); stroke-width: 5; }
+  .relay { display: grid; gap: 0.9rem; padding: 1.25rem; background: var(--deep); border-radius: 1.75rem; transition: background 0.3s; }
+  .receiver { display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-weight: 650; }
+  .ear { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--shape); }
+  .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.35rem, 1fr)); gap: 5px; }
+  .cells i { aspect-ratio: 1; border-radius: 4px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 30%, transparent); }
+  .cells :global(i.full) { background: var(--shape); box-shadow: none; }
+  @media (prefers-reduced-motion: no-preference) { .cells :global(i.full) { animation: arrive 0.25s; } }
+  @keyframes arrive { from { transform: translateY(-1.2rem); opacity: 0; } }
+  [data-state='off'] { background: var(--ink); color: var(--field); }
+  [data-state='off'] .ear { background: none; box-shadow: inset 0 0 0 4px var(--field); }
+  [data-state='off'] .cells i { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--field) 35%, transparent); }
+  [data-state='off'] .cells :global(i.full) { background: var(--field); }
+  .lost { display: flex; align-items: flex-start; gap: 1rem; margin-top: 1.5rem; min-height: 1.7rem; }
+  .lost strong { white-space: nowrap; }
+  .lost-marks { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 0.35rem; }
+  .lost-marks :global(i) { width: 1rem; height: 1rem; border: 3px solid var(--ink); border-radius: 4px; }
+  @media (max-width: 40rem) {
+    .path { grid-template-columns: 1fr 1fr; }
+    .relay { grid-column: 1 / -1; grid-row: 1; }
+  }
+</style>
+
+<script>
+  import { mountRelay } from '../../scripts/sims/relay';
+  document.querySelectorAll<HTMLElement>('[data-relay]').forEach(mountRelay);
+</script>

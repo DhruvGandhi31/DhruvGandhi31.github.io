@@ -1,0 +1,66 @@
+/* The only file that contains colour values. Components use the roles below.
+   Dhruv's palette: brown, taupe, sand, cream. Espresso is a darker shade of his brown. */
+:root {
+  --brown: #6f5849;
+  --taupe: #a78b71;
+  --sand: #e5bf89;
+  --cream: #f6ebce;
+  --espresso: #2b201a;
+
+  color-scheme: light dark;
+
+  /* Page */
+  --bg: light-dark(var(--cream), var(--espresso));
+  --text: light-dark(var(--espresso), var(--cream));
+  --heading: light-dark(var(--brown), var(--sand));
+  --quiet: light-dark(var(--brown), var(--taupe));
+  --link: light-dark(var(--brown), var(--sand));
+  --rule: var(--taupe);
+  --focus: light-dark(var(--espresso), var(--cream));
+  --active: light-dark(var(--brown), var(--sand));
+
+  /* Filled controls */
+  --accent: var(--sand);
+  --on-accent: var(--espresso);
+  --button: light-dark(var(--brown), var(--sand));
+  --on-button: light-dark(var(--cream), var(--espresso));
+
+  /* The network and the timeline route */
+  --lane-1: light-dark(var(--brown), var(--sand));
+  --lane-2: light-dark(var(--sand), var(--cream));
+  --lane-3: light-dark(var(--taupe), var(--taupe));
+  --packet-1: light-dark(var(--cream), var(--espresso));
+  --packet-2: light-dark(var(--espresso), var(--brown));
+  --packet-3: light-dark(var(--espresso), var(--espresso));
+  --idle: light-dark(
+    color-mix(in srgb, var(--taupe) 34%, var(--cream)),
+    color-mix(in srgb, var(--brown) 62%, var(--espresso))
+  );
+  --node: light-dark(var(--cream), var(--espresso));
+  --node-ring: light-dark(var(--espresso), var(--cream));
+
+  /* Type */
+  --display: 'Anybody', 'Arial Black', sans-serif;
+  --body: 'Atkinson Hyperlegible Next', Verdana, sans-serif;
+  --step--1: 0.9375rem;
+  --step-0: 1.125rem;
+  --step-1: 1.5rem;
+  --step-2: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --step-3: clamp(2.2rem, 1.35rem + 4.4vw, 4.75rem);
+
+  /* Space */
+  --column: 40rem;
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --header: 4.5rem;
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+/* A tone is a full colour field: background, ink, and two shapes that sit on it.
+   All ink-on-background pairs pass 4.5:1. */
+.tone-brown { --field: var(--brown); --ink: var(--cream); --shape: var(--sand); --shape-2: var(--taupe); --shape-ink: var(--espresso); --deep: color-mix(in srgb, var(--brown) 62%, var(--espresso)); }
+.tone-sand { --field: var(--sand); --ink: var(--espresso); --shape: var(--brown); --shape-2: var(--cream); --shape-ink: var(--cream); --deep: color-mix(in srgb, var(--sand) 72%, var(--taupe)); }
+.tone-taupe { --field: var(--taupe); --ink: var(--espresso); --shape: var(--espresso); --shape-2: var(--cream); --shape-ink: var(--cream); --deep: color-mix(in srgb, var(--taupe) 74%, var(--brown)); }
+.tone-espresso { --field: light-dark(var(--espresso), var(--cream)); --ink: light-dark(var(--cream), var(--espresso)); --shape: light-dark(var(--sand), var(--brown)); --shape-2: var(--taupe); --shape-ink: light-dark(var(--espresso), var(--cream)); --deep: light-dark(color-mix(in srgb, var(--brown) 55%, var(--espresso)), color-mix(in srgb, var(--sand) 45%, var(--cream))); }
+.tone-pale { --field: color-mix(in srgb, var(--sand) 48%, var(--cream)); --ink: var(--espresso); --shape: var(--brown); --shape-2: var(--taupe); --shape-ink: var(--cream); --deep: color-mix(in srgb, var(--sand) 84%, var(--taupe)); }

@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import NetworkHero from '../components/NetworkHero.astro';
+import { email, github, linkedin } from '../data/site';
+---
+<Base
+  title="Dhruv Gandhi: distributed systems and cloud infrastructure, Sydney"
+  description="Dhruv Gandhi studies networks and builds distributed systems in the cloud. Based in Sydney. Looking for internships in 2027 and graduate roles from 2028."
+>
+  <NetworkHero>
+    <h1 id="name">Dhruv Gandhi</h1>
+    <p class="intro">I study networks and build distributed cloud systems to find out how they break, with some AI and ML on the side.</p>
+    <p class="contact">
+      <a class="button" href={email.href}>{email.text}</a>
+      <a href={github.href}>{github.label}</a>
+      <a href={linkedin.href}>{linkedin.text}</a>
+    </p>
+    <ul class="does">
+      <li><strong>Distributed systems.</strong> I wrote <a href="/projects/distributed-key-value-store/">a database that keeps working when one of its three copies dies</a>, in Go. It runs on Kubernetes.</li>
+      <li><strong>Cloud infrastructure.</strong> On AWS, I built <a href="/projects/flowforge/">a job runner with firm limits</a> and <a href="/projects/threatlens/">an AI pipeline that can’t approve its own work</a>.</li>
+      <li><strong>Networks.</strong> I test <a href="/projects/lunaflow/">routing for links that are meant to drop</a>, on NASA’s ION.</li>
+    </ul>
+    <p class="looking"><strong>Looking for:</strong> internships from June to August 2027, summer internships from November 2027, and graduate roles from 2028.</p>
+  </NetworkHero>
+</Base>
+
+<style>
+  h1 { font-size: clamp(2.55rem, 11.6vw, 4.7rem); font-stretch: 112%; font-weight: 880; }
+  .intro { margin-top: 1rem; font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem); line-height: 1.4; }
+  .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.25rem; }
+  .contact a:not(.button) { padding-block: 0.5rem; }
+  .button { display: inline-flex; align-items: center; text-decoration: none; }
+  .button:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .does { margin-top: 1.5rem; display: grid; gap: 0.6rem; }
+  .looking { margin-top: 1.4rem; padding: 0.9rem 1.1rem; background: var(--accent); color: var(--on-accent); border-radius: 0.5rem; }
+</style>

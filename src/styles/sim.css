@@ -1,0 +1,8 @@
+/* Shared by the interactive pieces. They sit on their project's colour field. */
+.sim h2 { color: var(--ink); font-size: var(--step-2); }
+.sim .about { margin-top: 0.5rem; max-width: 40rem; }
+.sim .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.sim .status { margin-top: 1.25rem; min-height: 3.2em; max-width: 40rem; font-weight: 550; }
+.sim .stats { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin-top: 1.5rem; }
+.sim .stats dt { font-size: var(--step--1); }
+.sim .stats dd { margin: 0; font: 800 var(--step-2) / 1.1 var(--display); font-stretch: 110%; font-variant-numeric: tabular-nums; }
