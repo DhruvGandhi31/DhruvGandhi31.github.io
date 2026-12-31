@@ -1,0 +1,72 @@
+---
+import '../../styles/sim.css';
+import { gaps, runs, signed, stages, x, y } from '../../scripts/sims/forget-model';
+const { title } = Astro.props as { title: string };
+// Without JavaScript, the chart shows the run where the most came back.
+const still = gaps(runs.old);
+const last = still.length - 1;
+---
+<section class="sim" data-forget aria-labelledby="sim-title">
+  <h2 id="sim-title">{title}</h2>
+  <p class="about">A simulation that replays the averages from my three real runs. Nothing is being trained in your browser. One computer taught the shared model most of what it knows about airplanes. Now that computer wants to be forgotten.</p>
+
+  <fieldset class="needs-js">
+    <legend>The others still have photos with no labels. Who labels them during the clean-up?</legend>
+    <div class="choices">
+      {Object.entries(runs).map(([id, { label }], i) => (
+        <label><input type="radio" name="labeller" value={id} checked={i === 0} /><span>{label}</span></label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="controls needs-js"><button class="button" type="button" data-start>Make it forget</button></div>
+
+  <p class="axis">How much better it is at airplanes than a model that never met that computer, in points</p>
+  <div class="chart">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <rect class="after" x={x(1.5)} y="0" width={100 - x(1.5)} height="100" />
+      <line class="zero" x1="0" x2="100" y1={y(0)} y2={y(0)} />
+      <g data-past></g>
+      <polyline data-line points={still.map((g, i) => `${x(i)},${y(g)}`).join(' ')} />
+    </svg>
+    <p class="zero-label" style={`top: ${y(0)}%`}>0 is forgotten</p>
+    <p class="head" data-head style={`left: ${x(last)}%; top: ${y(still[last])}%`}><strong>{signed(still[last])}</strong></p>
+  </div>
+  <div class="stages" aria-hidden="true">
+    {stages.map((s) => <span data-stage>{s}</span>)}
+    <small>rounds of clean-up</small>
+  </div>
+
+  <p class="status needs-js" role="status" data-status>The computer has asked to leave. Make the model forget it.</p>
+  <div class="needs-js">
+    <h3>Points left at the end</h3>
+    <dl class="stats">
+      {Object.entries(runs).map(([id, { label }]) => <div><dt>{label}</dt><dd data-score={id}>?</dd></div>)}
+    </dl>
+  </div>
+  <p class="status no-js">The simulation needs JavaScript. In short: forgetting works at first, then the clean-up brings most of it back if the old model labels the photos (18.3 points left, from 20.8). If nobody labels them, 1.9 points are left on average.</p>
+</section>
+
+<style>
+  .axis { margin-top: 2rem; max-width: 40rem; font-size: var(--step--1); }
+  .chart { position: relative; height: clamp(17rem, 34vw, 25rem); margin-top: 0.75rem; }
+  .chart svg { width: 100%; height: 100%; overflow: visible; }
+  .after { fill: var(--deep); }
+  .zero { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 4 7; vector-effect: non-scaling-stroke; }
+  .chart :global(polyline) { fill: none; stroke: var(--shape); stroke-width: 16; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .chart :global(.past) { stroke: var(--shape-2); stroke-width: 7; }
+  .zero-label { position: absolute; left: 0; padding-top: 0.4rem; font-size: var(--step--1); font-weight: 600; }
+  .head { position: absolute; width: 2.1rem; height: 2.1rem; margin: -1.05rem; border: 6px solid var(--ink); border-radius: 50%; background: var(--field); }
+  .head strong { position: absolute; left: 50%; bottom: 1.7rem; padding: 0.1rem 0.5rem; border-radius: 0.4rem; background: var(--ink); color: var(--field); font: 800 1.25rem/1.3 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateX(-50%); }
+
+  .stages { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 0.5rem; text-align: center; font-size: var(--step--1); }
+  .stages [data-now] { font-weight: 800; }
+  .stages small { grid-column: 3 / -1; font-size: inherit; }
+  h3 { margin-top: 1rem; color: inherit; }
+  .stats { margin-top: 0.6rem; }
+  @media (max-width: 34rem) { .stats { display: grid; grid-template-columns: 1fr 1fr; } }
+</style>
+
+<script>
+  import { mountForget } from '../../scripts/sims/forget';
+  document.querySelectorAll<HTMLElement>('[data-forget]').forEach(mountForget);
+</script>

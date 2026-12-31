@@ -1,17 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Title from '../../components/Title.astro';
 import Visual from '../../components/Visual.astro';
 
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const main = all.filter((p) => p.data.main);
-const others = all.filter((p) => !p.data.main);
+const others = await Promise.all(all.filter((p) => !p.data.main).map(async (p) => ({ id: p.id, data: p.data, Content: (await render(p)).Content })));
 ---
-<Base title="Projects: Dhruv Gandhi" description="Distributed systems and networking projects by Dhruv Gandhi, each with one decision, one bug and what isn't finished.">
+<Base title="Projects: Dhruv Gandhi" description="Distributed systems, networking and machine learning projects by Dhruv Gandhi, each with one decision, one bug and what isn't finished.">
   <div class="column opening">
     <h1>Projects</h1>
-    <p>Six main projects, and one more in progress. Each main project has a page, with something to break, one decision, one bug, and what isn’t finished.</p>
+    <p>Eight projects of my own, each with something to break, one decision, one bug, and what isn’t finished. Two shorter entries are at the end.</p>
     <button class="button quiet needs-js" type="button" data-still-toggle>Pause the moving pictures</button>
   </div>
 
@@ -28,17 +28,17 @@ const others = all.filter((p) => !p.data.main);
     ))}
   </div>
 
-  <section class="column others" aria-labelledby="others">
-    <h2 id="others">Also in progress</h2>
-    {others.map(({ id, data }) => (
+  {others.length > 0 && <section class="column others" aria-labelledby="others">
+    <h2 id="others">More projects</h2>
+    {others.map(({ id, data, Content }) => (
       <article id={id}>
         <h3><a href={data.repo}>{data.title}</a></h3>
         <p>{data.line}</p>
-        {data.credit && <p>{data.credit}</p>}
+        <Content />
         <p class="quiet">{data.status} {data.dates}.</p>
       </article>
     ))}
-  </section>
+  </section>}
 </Base>
 
 <style>
@@ -54,7 +54,7 @@ const others = all.filter((p) => !p.data.main);
   .line { margin-block: 1.25rem 1rem; font-size: var(--step-1); line-height: 1.35; }
   .others { padding-block: 4.5rem 2rem; }
   .others article { margin-top: 2rem; scroll-margin-top: 2rem; }
-  .others article p { margin-top: 0.4rem; }
+  .others article :global(p) { margin-top: 0.4rem; }
   .others h3 { font-size: var(--step-1); }
   .quiet { color: var(--quiet); }
   @media (max-width: 52rem) {

@@ -6,3 +6,13 @@
 .sim .stats { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin-top: 1.5rem; }
 .sim .stats dt { font-size: var(--step--1); }
 .sim .stats dd { margin: 0; font: 800 var(--step-2) / 1.1 var(--display); font-stretch: 110%; font-variant-numeric: tabular-nums; }
+
+/* A row of radio buttons drawn as chips. */
+.sim fieldset { margin: 1.75rem 0 0; padding: 0; border: 0; }
+.sim legend { padding: 0; font-weight: 700; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+.choices label { position: relative; cursor: pointer; }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices span { display: flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 0.5rem; background: var(--deep); font-weight: 600; }
+.choices input:checked + span { background: var(--shape); color: var(--shape-ink); }
+.choices input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }

@@ -2,6 +2,7 @@
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Title from '../../components/Title.astro';
+import SkillsBanner from '../../components/SkillsBanner.astro';
 import { resume } from '../../data/site';
 
 const entries = (await getCollection('timeline')).sort((a, b) => b.data.order - a.data.order);
@@ -11,14 +12,15 @@ const items = await Promise.all(entries.map(async (entry) => {
   const href = project && (project.data.main ? `/projects/${project.id}/` : `/projects/#${project.id}`);
   return { entry, href, Content: (await render(entry)).Content };
 }));
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 <Base title="Timeline: Dhruv Gandhi" description="Dhruv Gandhi's study, projects, work and awards, newest first.">
   <div class="column opening">
     <h1>Timeline</h1>
-    <p>Study, work and projects, newest first. The tools I used are listed at the end.</p>
+    <p>Study, work and projects, newest first.</p>
     {resume && <p class="resume"><a href={resume.href}>{resume.text}</a></p>}
   </div>
+
+  <SkillsBanner />
 
   <div class="column route" data-route>
     <svg data-line aria-hidden="true"></svg>
@@ -35,14 +37,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
       ))}
     </ol>
   </div>
-
-  <section class="column tools" aria-labelledby="tools">
-    <h2 id="tools">Tools, by the project I used them in</h2>
-    <dl>
-      {projects.map((p) => <div><dt>{p.data.title}</dt><dd>{p.data.tools}</dd></div>)}
-    </dl>
-    {resume && <p><a href={resume.href}>{resume.text}</a></p>}
-  </section>
 </Base>
 
 <style>
@@ -67,11 +61,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   .where { margin-block: 0.35rem 0.7rem; color: var(--quiet); }
   li :global(ul) { display: grid; gap: 0.35rem; }
 
-  .tools { padding-block: 2rem 3rem; }
-  dl { margin-block: 1.5rem; }
-  dl div { padding-block: 0.8rem; }
-  dt { font-weight: 700; }
-  dd { margin: 0; }
   @media (max-width: 40rem) {
     li { padding-left: 4.6rem; }
     .dot { left: 0; }

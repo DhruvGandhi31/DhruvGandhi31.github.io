@@ -9,6 +9,8 @@ import StreamsSim from '../../components/sims/StreamsSim.astro';
 import SeatsSim from '../../components/sims/SeatsSim.astro';
 import ChecksSim from '../../components/sims/ChecksSim.astro';
 import LimitsSim from '../../components/sims/LimitsSim.astro';
+import ForgetSim from '../../components/sims/ForgetSim.astro';
+import BurstsSim from '../../components/sims/BurstsSim.astro';
 
 export async function getStaticPaths() {
   const main = (await getCollection('projects', (p) => p.data.main)).sort((a, b) => a.data.order - b.data.order);
@@ -40,6 +42,8 @@ const title = data.simTitle!;
     {data.sim === 'seats' && <SeatsSim title={title} />}
     {data.sim === 'checks' && <ChecksSim title={title} />}
     {data.sim === 'limits' && <LimitsSim title={title} />}
+    {data.sim === 'forget' && <ForgetSim title={title} />}
+    {data.sim === 'bursts' && <BurstsSim title={title} />}
   </div>
 
   <article class="column prose">

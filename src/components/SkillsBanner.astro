@@ -1,0 +1,68 @@
+---
+import { skills } from '../data/skills';
+
+// The track slides by half its width, so each half holds the same names, repeated enough to fill a wide screen.
+const size = (names: string[]) => names.join('').length + names.length * 3;
+const copies = (names: string[]) => Math.ceil(130 / size(names));
+const seconds = (names: string[]) => Math.round(size(names) * copies(names) * 0.5);
+---
+<section class="skills" data-skills aria-labelledby="skills">
+  <div class="column head">
+    <h2 id="skills">What I work with</h2>
+    <button class="button quiet needs-js" type="button" data-skills-toggle>Stop and show all</button>
+  </div>
+  <div class="lanes">
+    {skills.map(({ group, names }) => (
+      <div class="lane" style={`--time: ${seconds(names)}s`}>
+        <h3>{group}</h3>
+        <div class="track">
+          {Array.from({ length: copies(names) * 2 }, (_, i) => (
+            <ul aria-hidden={i ? 'true' : undefined}>{names.map((name) => <li>{name}</li>)}</ul>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .skills { margin-top: 3rem; }
+  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1.25rem; }
+
+  /* The same three lanes as the route below. */
+  .lane { padding: 1.1rem max(var(--gutter), (100% - var(--column)) / 2); background: var(--lane-1); color: var(--packet-1); }
+  .lane:nth-child(2) { background: var(--lane-2); color: var(--packet-2); }
+  .lane:nth-child(3) { background: var(--lane-3); color: var(--packet-3); }
+  h3 { color: inherit; font: 550 var(--step--1) / 1.4 var(--body); letter-spacing: 0; }
+
+  /* A plain list first: this is what reduced motion, no JavaScript and the button show. */
+  ul { display: flex; flex-wrap: wrap; column-gap: 1.6rem; font: 800 1.5rem / 1.4 var(--display); font-stretch: 108%; letter-spacing: -0.015em; }
+  li { white-space: nowrap; }
+  [aria-hidden] { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .skills:not([data-still]) {
+      .lane { padding: 0.55rem 0; overflow: hidden; }
+      h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .track { display: flex; width: max-content; animation: slide var(--time) linear infinite; }
+      .lane:nth-child(2) .track { animation-direction: reverse; }
+      ul { display: flex; flex-wrap: nowrap; column-gap: 0; font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.35; }
+      li { display: flex; align-items: center; }
+      li::after { content: ''; width: 0.36em; height: 0.36em; margin-inline: 0.75em; border-radius: 50%; background: currentColor; }
+      .lanes:hover .track { animation-play-state: paused; }
+    }
+    :global(html.js) .skills[data-off] .track { animation-play-state: paused; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+  }
+  @media (prefers-reduced-motion: reduce) { button { display: none; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-skills]')!;
+  const button = root.querySelector<HTMLButtonElement>('[data-skills-toggle]')!;
+  button.addEventListener('click', () => {
+    button.textContent = root.toggleAttribute('data-still') ? 'Set it moving' : 'Stop and show all';
+  });
+  // No point moving while it's off screen.
+  new IntersectionObserver(([entry]) => root.toggleAttribute('data-off', !entry.isIntersecting)).observe(root);
+</script>

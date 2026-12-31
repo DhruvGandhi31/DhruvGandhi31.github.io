@@ -1,0 +1,78 @@
+---
+import '../../styles/sim.css';
+import { BURST, LIMIT, SPAN, algorithms, explain, run } from '../../scripts/sims/bursts-model';
+const { title } = Astro.props as { title: string };
+const start: [number, number] = [18, 42];
+const outcomes = run(...start);
+const sliders = [{ name: 'first', label: 'First burst' }, { name: 'second', label: 'Second burst' }];
+---
+<section class="sim" data-bursts aria-labelledby="sim-title" style={`--t0: ${start[0] / SPAN}; --t1: ${start[1] / SPAN}`}>
+  <h2 id="sim-title">{title}</h2>
+  <p class="about">A simulation with made-up traffic. The limit is {LIMIT} requests a minute, and you’re sending two bursts of {BURST}. One of these three can be tricked into letting all 20 through within seconds. Move the bursts until it does.</p>
+
+  <div class="sliders needs-js">
+    {sliders.map(({ name, label }, i) => (
+      <label><span>{label} <strong data-at={i}>{start[i]} s</strong></span>
+        <input type="range" min="0" max={SPAN} step="1" value={start[i]} aria-valuetext={`${start[i]} seconds`} {...{ [`data-${name}`]: '' }} />
+      </label>
+    ))}
+  </div>
+
+  <div class="lanes">
+    {algorithms.map(({ id, name, note }, lane) => (
+      <div class="lane" data-lane={id}>
+        <div class="head">
+          <div><h3>{name}</h3><p>{note}</p></div>
+          <p class="total"><strong data-total>{outcomes[lane].total}</strong> got through</p>
+        </div>
+        <div class="time">
+          {outcomes[lane].through.map((n, burst) => (
+            <span class="burst" data-burst={burst} style={`--t: var(--t${burst})`}>{Array.from({ length: BURST }, (_, i) => <i data-through={i < n ? '' : undefined} />)}</span>
+          ))}
+        </div>
+      </div>
+    ))}
+    <p class="axis"><span>0 s</span><span>The minute turns over</span><span>{SPAN} s</span></p>
+  </div>
+  <p class="key"><span><i data-through />Let through</span><span><i />Refused</span></p>
+
+  <p class="status needs-js" role="status" data-status>{explain(...start)}</p>
+  <p class="status no-js">The sliders need JavaScript. In short: send one burst just before the minute turns over and one just after, and the fixed window lets all 20 through. The sliding window still stops at {LIMIT}.</p>
+</section>
+
+<style>
+  .sim { --size: 2.25rem; }
+  .sliders { display: grid; gap: 0.75rem; margin-top: 2rem; }
+  .sliders label { font-weight: 600; }
+  .sliders strong { font-variant-numeric: tabular-nums; }
+  /* The thumb is as wide as a burst, so each burst sits exactly above its slider. */
+  input { appearance: none; display: block; width: 100%; height: 2.75rem; margin: 0; background: linear-gradient(var(--deep), var(--deep)) center / 100% 0.75rem no-repeat; cursor: grab; }
+  input:active { cursor: grabbing; }
+  input::-webkit-slider-thumb { appearance: none; width: var(--size); height: var(--size); border: 0; border-radius: 0.6rem; background: var(--ink); }
+  input::-moz-range-thumb { width: var(--size); height: var(--size); border: 0; border-radius: 0.6rem; background: var(--ink); }
+  input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .lanes { display: grid; gap: 1.5rem; margin-top: 2rem; }
+  .head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+  h3 { color: inherit; }
+  .head p { font-size: var(--step--1); line-height: 1.4; }
+  .total { flex: none; text-align: right; }
+  .total strong { display: block; font: 800 var(--step-2) / 1 var(--display); font-stretch: 110%; font-variant-numeric: tabular-nums; }
+  .time { position: relative; height: 5.75rem; margin-top: 0.6rem; background: linear-gradient(var(--ink), var(--ink)) center / 4px 100% no-repeat var(--deep); }
+  .burst { position: absolute; top: 50%; left: calc(var(--t) * (100% - var(--size))); display: grid; grid-template: repeat(5, 0.75rem) / repeat(2, 0.75rem); grid-auto-flow: column; place-content: center; gap: 0.25rem; width: var(--size); translate: 0 -50%; }
+  i { display: block; width: 0.75rem; height: 0.75rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink); transition: background 0.15s, scale 0.15s; scale: 0.8; }
+  i[data-through] { background: var(--shape-2); box-shadow: none; scale: 1.15; }
+  .axis { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: -1rem; font-size: var(--step--1); }
+  .axis :last-child { text-align: right; }
+  .key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1rem; font-size: var(--step--1); }
+  .key span { display: flex; align-items: center; gap: 0.5rem; }
+
+  /* The loophole is open. */
+  [data-found] [data-lane='fixed'] .time { background-color: var(--shape); background-image: linear-gradient(var(--field), var(--field)); }
+  @media (prefers-reduced-motion: reduce) { i { transition: none; } }
+</style>
+
+<script>
+  import { mountBursts } from '../../scripts/sims/bursts';
+  document.querySelectorAll<HTMLElement>('[data-bursts]').forEach(mountBursts);
+</script>

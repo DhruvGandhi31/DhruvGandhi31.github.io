@@ -3,6 +3,10 @@
 const { id } = Astro.props as { id: string };
 const seats = Array.from({ length: 35 }, (_, i) => ({ x: 60 + (i % 7) * 70, y: 40 + Math.floor(i / 7) * 70, n: i }));
 const taken = new Set([1, 4, 9, 12, 13, 20, 22, 26, 29, 33]);
+// Ten computers in a ring. The first one is about to leave.
+const ring = Array.from({ length: 10 }, (_, i) => ({ x: 300 + 164 * Math.sin((i * Math.PI) / 5), y: 210 - 164 * Math.cos((i * Math.PI) / 5), n: i }));
+// Two bursts of ten requests, one on each side of the minute.
+const bursts = Array.from({ length: 20 }, (_, i) => ({ x: (i < 10 ? 164 : 368) + (Math.floor(i / 5) % 2) * 68, y: 62 + (i % 5) * 74, n: i }));
 const bundles = Array.from({ length: 35 }, (_, i) => ({ x: 176 + (i % 7) * 37, y: 332 - Math.floor(i / 7) * 48, n: i }));
 ---
 <svg viewBox="0 0 600 420" aria-hidden="true" class={`visual ${id}`}>
@@ -58,6 +62,20 @@ const bundles = Array.from({ length: 35 }, (_, i) => ({ x: 176 + (i % 7) * 37, y
       {[168, 112, 56].map((r) => <path class="track" d={`M${300 - r} 215A${r} ${r} 0 1 1 300 ${215 + r}`} />)}
       {[168, 112, 56].map((r, i) => <path class={`arc a${i}`} pathLength="100" d={`M${300 - r} 215A${r} ${r} 0 1 1 300 ${215 + r}`} />)}
       <path class="stop" d="M288 215V415" />
+    </Fragment>
+  )}
+  {id === 'bursts' && (
+    <Fragment>
+      <rect class="minute" x="0" y="10" width="284" height="400" /><rect class="minute" x="316" y="10" width="284" height="400" />
+      {bursts.map((b) => <circle class={b.n < 10 ? 'hit' : 'hit late'} cx={b.x} cy={b.y} r="28" style={`--n:${b.n % 10}`} />)}
+    </Fragment>
+  )}
+  {id === 'forget' && (
+    <Fragment>
+      {ring.map((c) => <path class={c.n ? 'spoke' : 'spoke leaver'} d={`M300 210L${c.x} ${c.y}`} />)}
+      {ring.slice(1).map((c) => <Fragment><circle class="computer" cx={c.x} cy={c.y} r="40" /><circle class="memory" cx={c.x} cy={c.y} r="20" style={`--n:${Math.min(c.n, 10 - c.n)}`} /></Fragment>)}
+      <circle class="computer" cx="300" cy="210" r="78" /><circle class="memory core" cx="300" cy="210" r="42" />
+      <circle class="gap" cx="300" cy="46" r="38" /><circle class="leaver" cx="300" cy="46" r="40" />
     </Fragment>
   )}
 </svg>
@@ -125,4 +143,21 @@ const bundles = Array.from({ length: 35 }, (_, i) => ({ x: 176 + (i % 7) * 37, y
   .a2 { stroke: var(--ink); animation-delay: -0.7s; }
   .stop { stroke: var(--ink); stroke-width: 24; }
   @keyframes spend { 0% { stroke-dashoffset: 100; } 45%, 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+  /* Ten just before the minute turns over, ten just after. */
+  .minute { fill: var(--deep); }
+  .hit { fill: var(--ink); transform-box: fill-box; transform-origin: center; animation: hit 7s calc(var(--n) * 0.05s - 3s) infinite; }
+  .hit.late { fill: var(--shape-2); animation-delay: calc(var(--n) * 0.05s - 1.7s); }
+  @keyframes hit { 0% { transform: scale(0); } 5%, 72% { transform: scale(1); } 78%, 100% { transform: scale(0); } }
+
+  /* One computer teaches the rest, then leaves. What it taught them stays. */
+  .spoke { stroke: var(--deep); stroke-width: 16; }
+  .computer { fill: var(--shape-2); }
+  .gap { fill: none; stroke: var(--ink); stroke-width: 4; stroke-dasharray: 9 9; }
+  .memory { fill: var(--ink); transform-box: fill-box; transform-origin: center; animation: learn 9s calc(var(--n) * 0.22s + 0.5s) infinite backwards; }
+  .memory.core { animation-delay: 0s; }
+  .leaver { opacity: 0; animation: leave 9s infinite; }
+  circle.leaver { fill: var(--ink); }
+  @keyframes learn { 0%, 6% { transform: scale(0); } 16%, 84% { transform: scale(1); } 90%, 100% { transform: scale(0); } }
+  @keyframes leave { 0%, 42% { opacity: 1; } 52%, 92% { opacity: 0; } 100% { opacity: 1; } }
 </style>

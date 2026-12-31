@@ -1,6 +1,6 @@
 ---
 title: netflow-sentry
-order: 4
+order: 5
 main: true
 dates: August to December 2026
 repo: https://github.com/DhruvGandhi31/Network-Flow-monitoring-Pipeline

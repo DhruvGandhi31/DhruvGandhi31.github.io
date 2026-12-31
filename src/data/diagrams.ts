@@ -106,7 +106,7 @@ export const diagrams: Record<string, Diagram> = {
       { from: [322, 112], to: [322, 60] },
     ],
   },
-  flowforge: {
+  jobpermit: {
     height: 544,
     description: 'A signed request goes to the control API, which records the run and starts Step Functions. Step Functions sends one step at a time to the worker, which checks the limits and runs the task. Results go to a run record in DynamoDB, and step outputs go to S3.',
     caption: 'The worker checks the limits again before every step.',
@@ -124,6 +124,47 @@ export const diagrams: Record<string, Diagram> = {
       { from: [210, 296], to: [210, 360], label: 'one step at a time', side: 'right' },
       { from: [98, 420], to: [98, 484] },
       { from: [322, 420], to: [322, 484] },
+    ],
+  },
+  'rate-limiter': {
+    height: 420,
+    description: 'Requests reach either of two copies of the limiter. Each copy finds the matching rule, then runs a script in one shared Redis, which updates the count and answers yes or no. A yes goes on to the service. A no gets a 429 reply.',
+    caption: 'However many copies are running, there’s only one count.',
+    boxes: [
+      { x: 110, y: 0, w: 200, label: 'Requests' },
+      { x: 0, y: 112, w: 196, label: 'Limiter, copy 1', note: 'finds the rule' },
+      { x: 224, y: 112, w: 196, label: 'Limiter, copy 2', note: 'finds the rule' },
+      { x: 60, y: 236, w: 300, label: 'Redis', note: 'runs one script at a time', strong: true },
+      { x: 0, y: 360, w: 196, label: 'Allowed', note: 'goes on to the service' },
+      { x: 224, y: 360, w: 196, label: 'Refused', note: '429, try again later' },
+    ],
+    wires: [
+      { from: [150, 60], to: [150, 112] },
+      { from: [270, 60], to: [270, 112] },
+      { from: [130, 172], to: [130, 236] },
+      { from: [290, 172], to: [290, 236] },
+      { from: [130, 296], to: [130, 360], label: 'yes', side: 'left' },
+      { from: [290, 296], to: [290, 360], label: 'no', side: 'right' },
+    ],
+  },
+  'fedssl-unlearning-testbed': {
+    height: 432,
+    description: 'Computer 0 holds most of the airplane labels. It and computers 1 to 9 train a shared model. The shared model also labels photos for computers 1 to 9. Computer 0 is then removed from the shared model, and the result is compared with a model trained without computer 0.',
+    caption: 'The arrow that goes both ways is the leak. The shared model labels everyone else’s photos.',
+    boxes: [
+      { x: 0, y: 0, w: 196, label: 'Computer 0', note: '450 airplane labels' },
+      { x: 224, y: 0, w: 196, label: 'Computers 1 to 9', note: '50 airplane labels' },
+      { x: 0, y: 124, w: 420, label: 'Shared model', note: 'averages what they learn, 200 rounds', strong: true },
+      { x: 0, y: 248, w: 196, label: 'Unlearned', note: 'computer 0 taken out' },
+      { x: 224, y: 248, w: 196, label: 'Retrained', note: 'computer 0 never joined' },
+      { x: 0, y: 372, w: 420, label: 'Compare on airplanes', note: 'the difference is what it still remembers', strong: true },
+    ],
+    wires: [
+      { from: [98, 60], to: [98, 124] },
+      { from: [322, 60], to: [322, 124], label: 'labels photos', side: 'left', both: true },
+      { from: [98, 184], to: [98, 248] },
+      { from: [98, 308], to: [98, 372] },
+      { from: [322, 308], to: [322, 372] },
     ],
   },
 };

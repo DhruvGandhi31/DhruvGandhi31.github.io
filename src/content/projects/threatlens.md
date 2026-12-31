@@ -1,6 +1,6 @@
 ---
 title: ThreatLens
-order: 3
+order: 4
 main: true
 dates: December 2026
 repo: https://github.com/DhruvGandhi31/ThreatLens

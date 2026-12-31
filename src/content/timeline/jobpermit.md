@@ -1,10 +1,10 @@
 ---
-title: FlowForge
+title: JobPermit
 organisation: Personal project
 dates: December 2026
 order: 83
 kind: project
-project: flowforge
+project: jobpermit
 ---
 - Runs automation jobs on AWS, with limits checked again before every step.
-- Deployed in Sydney. Two of five milestones done.
+- Three of five milestones done, two of them deployed to AWS in Sydney.

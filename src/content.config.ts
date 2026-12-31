@@ -17,9 +17,8 @@ const projects = defineCollection({
     /** One plain sentence anyone in HR can follow. */
     line: z.string(),
     status: z.string(),
-    credit: z.string().optional(),
     tone: tone.optional(),
-    sim: z.enum(['raft', 'relay', 'streams', 'seats', 'checks', 'limits']).optional(),
+    sim: z.enum(['raft', 'relay', 'streams', 'seats', 'checks', 'limits', 'forget', 'bursts']).optional(),
     simTitle: z.string().optional(),
     tools: z.string(),
   }),

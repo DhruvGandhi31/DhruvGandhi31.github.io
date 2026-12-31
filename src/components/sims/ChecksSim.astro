@@ -16,7 +16,7 @@ const gates = [
 
   <fieldset class="needs-js">
     <legend>What should the AI try?</legend>
-    <div class="tricks">
+    <div class="choices">
       {Object.entries(tricks).map(([id, { label }], i) => (
         <label><input type="radio" name="trick" value={id} checked={i === 1} /><span>{label}</span></label>
       ))}
@@ -55,15 +55,6 @@ const gates = [
 </section>
 
 <style>
-  fieldset { margin: 1.75rem 0 0; padding: 0; border: 0; }
-  legend { padding: 0; font-weight: 700; }
-  .tricks { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
-  .tricks label { position: relative; cursor: pointer; }
-  .tricks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .tricks span { display: flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 0.5rem; background: var(--deep); font-weight: 600; }
-  .tricks input:checked + span { background: var(--shape); color: var(--shape-ink); }
-  .tricks input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
-
   .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 6vw, 5rem); margin-top: 2rem; }
   .papers { display: grid; gap: 1.25rem; align-content: start; }
   .paper { padding: 1.25rem 1.4rem; background: var(--deep); border-radius: 0.75rem; }

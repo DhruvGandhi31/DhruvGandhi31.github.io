@@ -1,4 +1,4 @@
-/** How FlowForge runs a job: one step at a time, with the limits checked before and during each one.
+/** How JobPermit runs a job: one step at a time, with the limits checked before and during each one.
  *  The rules come from services/worker (runner.py, handler.py, model.py). The steps and times are made up. */
 export type Behaviour = 'normal' | 'loop' | 'hang';
 export type StepState = 'pending' | 'running' | 'succeeded' | 'failed' | 'timed out' | 'skipped';
