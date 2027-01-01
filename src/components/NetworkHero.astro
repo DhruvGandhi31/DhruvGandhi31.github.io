@@ -40,7 +40,7 @@ const ends = new Set(flows.flatMap((flow) => [flow.from, flow.to]));
 </section>
 
 <style>
-  .stage { position: relative; display: grid; place-items: center; min-height: max(calc(100svh - var(--header)), 49rem); isolation: isolate; }
+  .stage { position: relative; display: grid; place-items: center; min-height: max(calc(100svh - var(--header) - 11.5rem), 49rem); isolation: isolate; }
   .drawing { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
   svg { width: 100%; height: 100%; }
   .stage :global(.idle) { stroke: var(--idle); fill: none; stroke-linecap: round; transition: opacity 0.2s; }

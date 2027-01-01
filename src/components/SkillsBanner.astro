@@ -1,55 +1,45 @@
 ---
 import { skills } from '../data/skills';
-
-// The track slides by half its width, so each half holds the same names, repeated enough to fill a wide screen.
-const size = (names: string[]) => names.join('').length + names.length * 3;
-const copies = (names: string[]) => Math.ceil(130 / size(names));
-const seconds = (names: string[]) => Math.round(size(names) * copies(names) * 0.5);
 ---
 <section class="skills" data-skills aria-labelledby="skills">
   <div class="column head">
     <h2 id="skills">What I work with</h2>
     <button class="button quiet needs-js" type="button" data-skills-toggle>Stop and show all</button>
   </div>
-  <div class="lanes">
-    {skills.map(({ group, names }) => (
-      <div class="lane" style={`--time: ${seconds(names)}s`}>
-        <h3>{group}</h3>
-        <div class="track">
-          {Array.from({ length: copies(names) * 2 }, (_, i) => (
-            <ul aria-hidden={i ? 'true' : undefined}>{names.map((name) => <li>{name}</li>)}</ul>
+  <div class="strip">
+    <div class="track">
+      {/* The track slides by half its width, so the list is there twice. */}
+      {[false, true].map((copy) => (
+        <ul aria-hidden={copy ? 'true' : undefined}>
+          {skills.map(({ name, logo }) => (
+            <li><svg aria-hidden="true"><use href={`/logos.svg#${logo}`} /></svg>{name}</li>
           ))}
-        </div>
-      </div>
-    ))}
+        </ul>
+      ))}
+    </div>
   </div>
 </section>
 
 <style>
-  .skills { margin-top: 3rem; }
-  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1.25rem; }
+  .skills { padding-block: 1rem 1.5rem; }
+  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; }
+  h2 { font-size: var(--step-1); }
 
-  /* The same three lanes as the route below. */
-  .lane { padding: 1.1rem max(var(--gutter), (100% - var(--column)) / 2); background: var(--lane-1); color: var(--packet-1); }
-  .lane:nth-child(2) { background: var(--lane-2); color: var(--packet-2); }
-  .lane:nth-child(3) { background: var(--lane-3); color: var(--packet-3); }
-  h3 { color: inherit; font: 550 var(--step--1) / 1.4 var(--body); letter-spacing: 0; }
-
-  /* A plain list first: this is what reduced motion, no JavaScript and the button show. */
-  ul { display: flex; flex-wrap: wrap; column-gap: 1.6rem; font: 800 1.5rem / 1.4 var(--display); font-stretch: 108%; letter-spacing: -0.015em; }
-  li { white-space: nowrap; }
-  [aria-hidden] { display: none; }
+  /* A plain grid first: this is what reduced motion, no JavaScript and the button show. */
+  .strip { margin-top: 1.25rem; }
+  .track { width: min(100% - 2 * var(--gutter), var(--column)); margin-inline: auto; }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 1.5rem 0.25rem; }
+  li { display: grid; justify-items: center; gap: 0.6rem; color: var(--text); font-size: 0.875rem; line-height: 1.2; text-align: center; white-space: nowrap; }
+  svg { width: 2.75rem; height: 2.75rem; fill: currentColor; color: var(--heading); }
+  [aria-hidden='true']:is(ul) { display: none; }
 
   @media (prefers-reduced-motion: no-preference) {
     :global(html.js) .skills:not([data-still]) {
-      .lane { padding: 0.55rem 0; overflow: hidden; }
-      h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      .track { display: flex; width: max-content; animation: slide var(--time) linear infinite; }
-      .lane:nth-child(2) .track { animation-direction: reverse; }
-      ul { display: flex; flex-wrap: nowrap; column-gap: 0; font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.35; }
-      li { display: flex; align-items: center; }
-      li::after { content: ''; width: 0.36em; height: 0.36em; margin-inline: 0.75em; border-radius: 50%; background: currentColor; }
-      .lanes:hover .track { animation-play-state: paused; }
+      .strip { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+      .track { display: flex; width: max-content; margin: 0; animation: slide 90s linear infinite; }
+      ul { display: flex; gap: 0; }
+      li { width: clamp(6rem, 4.5rem + 5vw, 7.5rem); }
+      .strip:hover .track { animation-play-state: paused; }
     }
     :global(html.js) .skills[data-off] .track { animation-play-state: paused; }
     @keyframes slide { to { transform: translateX(-50%); } }
